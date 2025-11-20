@@ -16,17 +16,17 @@ spring:
         dialect: org.hibernate.dialect.MySQLDialect
     defer-datasource-initialization: true
 
-  kafka:
-    bootstrap-servers: localhost:9092
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-    consumer:
-      group-id: seat-event-group
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      properties:
-        spring.json.trusted.packages: "*"
+kafka:
+  bootstrap-servers: localhost:9092
+  group-id: seat-inventory-service-group
+  topics:
+    booking-created: booking.created
+    seat-reserved: seat.reserved
+    seat-rejected: seat.rejected
+    payment-approved: payment.approved
+    payment-failed: payment.failed
+    booking-completed: booking.completed
+    booking-cancelled: booking.cancelled
 
 server:
   port: 9292

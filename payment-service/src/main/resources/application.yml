@@ -1,16 +1,4 @@
 spring:
-  kafka:
-    bootstrap-servers: localhost:9092
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-    consumer:
-      group-id: payment-event-group
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      properties:
-        spring.json.trusted.packages: "*"
-
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: ${DB_URL:jdbc:mysql://localhost:3306/cine_reservas_saga}
@@ -30,7 +18,15 @@ spring:
 
 kafka:
   bootstrap-servers: localhost:9092
-  group-id: payment-event-group
+  group-id: payment-service-group
+  topics:
+    booking-created: booking.created
+    seat-reserved: seat.reserved
+    seat-rejected: seat.rejected
+    payment-approved: payment.approved
+    payment-failed: payment.failed
+    booking-completed: booking.completed
+    booking-cancelled: booking.cancelled
 
 server:
   port: 9393
