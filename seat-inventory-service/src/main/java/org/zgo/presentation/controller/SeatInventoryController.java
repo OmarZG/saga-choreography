@@ -14,7 +14,7 @@ import org.zgo.common.response.ApiResponse;
  * Clean Architecture: Presentation Layer
  */
 @RestController
-@RequestMapping("/api/v1/seats")
+@RequestMapping("/seats")
 @Slf4j
 public class SeatInventoryController {
 
@@ -33,7 +33,7 @@ public class SeatInventoryController {
   @PostMapping("/reserve")
   public ResponseEntity<ApiResponse<Boolean>> reserveSeats(
       @Valid @RequestBody SeatReservationRequestDTO requestDTO) {
-    log.info("POST /api/v1/seats/reserve - Reserving seats for booking: {}",
+    log.info("POST /seats/reserve - Reserving seats for booking: {}",
         requestDTO.getBookingCode());
 
     boolean reserved = seatReservationUseCase.reserveSeats(requestDTO);
@@ -58,7 +58,7 @@ public class SeatInventoryController {
   @PostMapping("/release")
   public ResponseEntity<ApiResponse<Void>> releaseSeats(
       @Valid @RequestBody SeatReservationRequestDTO requestDTO) {
-    log.info("POST /api/v1/seats/release - Releasing seats for booking: {}",
+    log.info("POST /seats/release - Releasing seats for booking: {}",
         requestDTO.getBookingCode());
 
     seatReservationUseCase.releaseSeats(requestDTO.getBookingCode());
@@ -75,7 +75,7 @@ public class SeatInventoryController {
   @GetMapping("/available/{showId}")
   public ResponseEntity<ApiResponse<Long>> getAvailableSeats(
       @PathVariable String showId) {
-    log.info("GET /api/v1/seats/available/{} - Getting available seats count", showId);
+    log.info("GET /seats/available/{} - Getting available seats count", showId);
 
     long availableCount = seatReservationUseCase.getAvailableSeatsCount(showId);
 

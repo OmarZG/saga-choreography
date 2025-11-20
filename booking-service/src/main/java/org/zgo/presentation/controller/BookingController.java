@@ -16,7 +16,7 @@ import org.zgo.common.response.ApiResponse;
  * Incluye validación automática con @Valid
  */
 @RestController
-@RequestMapping("/api/v1/bookings")
+@RequestMapping("/bookings")
 @Slf4j
 public class BookingController {
 
@@ -35,7 +35,7 @@ public class BookingController {
   @PostMapping
   public ResponseEntity<ApiResponse<BookingResponseDTO>> createBooking(
       @Valid @RequestBody BookingRequestDTO requestDTO) {
-    log.info("POST /api/v1/bookings - Creating booking for user: {}", requestDTO.getUserId());
+    log.info("POST /bookings - Creating booking for user: {}", requestDTO.getUserId());
 
     BookingResponseDTO response = bookingUseCase.bookSeats(requestDTO);
 
@@ -53,7 +53,7 @@ public class BookingController {
   @GetMapping("/{bookingCode}")
   public ResponseEntity<ApiResponse<BookingResponseDTO>> getBooking(
       @PathVariable String bookingCode) {
-    log.info("GET /api/v1/bookings/{} - Retrieving booking details", bookingCode);
+    log.info("GET /bookings/{} - Retrieving booking details", bookingCode);
 
     BookingResponseDTO response = bookingUseCase.getBookingDetails(bookingCode);
 
@@ -71,7 +71,7 @@ public class BookingController {
   public ResponseEntity<ApiResponse<Void>> cancelBooking(
       @PathVariable String bookingCode,
       @RequestParam String reason) {
-    log.info("DELETE /api/v1/bookings/{} - Cancelling booking. Reason: {}", bookingCode, reason);
+    log.info("DELETE /bookings/{} - Cancelling booking. Reason: {}", bookingCode, reason);
 
     bookingUseCase.cancelBooking(bookingCode, reason);
 

@@ -34,7 +34,7 @@ kafka:
 server:
   port: ${SERVER_PORT:9191}
   servlet:
-    context-path: /
+    context-path: /api/v1
 
 logging:
   level:
