@@ -41,8 +41,14 @@ public class BookingService implements BookingUseCase {
     // Validar que no exista una reserva previa duplicada
     // Esta validación puede ampliarse según reglas de negocio
 
-    // Mapear DTO a entidad
-    Booking booking = bookingMapper.toDomain(requestDTO);
+    // Crear entidad usando factory method que genera el bookingCode
+    Booking booking = Booking.create(
+        bookingMapper.generateBookingCode(),
+        requestDTO.getShowId(),
+        requestDTO.getSeatIds(),
+        requestDTO.getUserId(),
+        requestDTO.getAmount()
+    );
 
     // Persistir
     Booking savedBooking = bookingRepository.save(booking);

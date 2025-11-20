@@ -14,7 +14,7 @@ import org.zgo.common.response.ApiResponse;
  * Clean Architecture: Presentation Layer
  */
 @RestController
-@RequestMapping("/api/v1/payments")
+@RequestMapping("/payments")
 @Slf4j
 public class PaymentController {
 
@@ -33,7 +33,7 @@ public class PaymentController {
   @PostMapping
   public ResponseEntity<ApiResponse<Boolean>> processPaymentRequest(
       @Valid @RequestBody PaymentRequestDTO requestDTO) {
-    log.info("POST /api/v1/payments - Processing payment for booking: {}",
+    log.info("POST /payments - Processing payment for booking: {}",
         requestDTO.getBookingCode());
 
     boolean success = paymentUseCase.processPayment(requestDTO);
@@ -58,7 +58,7 @@ public class PaymentController {
   @PostMapping("/refund")
   public ResponseEntity<ApiResponse<Boolean>> refundPayment(
       @Valid @RequestBody PaymentRequestDTO requestDTO) {
-    log.info("POST /api/v1/payments/refund - Refunding payment for booking: {}",
+    log.info("POST /payments/refund - Refunding payment for booking: {}",
         requestDTO.getBookingCode());
 
     boolean success = paymentUseCase.refundPayment(requestDTO.getBookingCode());
@@ -81,7 +81,7 @@ public class PaymentController {
   @GetMapping("/{bookingCode}")
   public ResponseEntity<ApiResponse<String>> getPaymentStatus(
       @PathVariable String bookingCode) {
-    log.info("GET /api/v1/payments/{} - Getting payment status", bookingCode);
+    log.info("GET /payments/{} - Getting payment status", bookingCode);
 
     String status = paymentUseCase.getPaymentStatus(bookingCode);
 
