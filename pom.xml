@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Herencia del Parent de Spring Boot para obtener versiones por defecto -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.5.7</version>
+        <relativePath/>
+    </parent>
+
+    <!-- COORDENADAS DEL PROYECTO PADRE -->
+    <groupId>org.zgo</groupId>
+    <artifactId>movie-booking-parent</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>Movie Booking Parent</name>
+    <description>Centralized version and dependency management for all services.</description>
+
+    <!-- PROPIEDADES CENTRALIZADAS -->
+    <properties>
+        <java.version>21</java.version>
+        <maven.compiler.source>${java.version}</maven.compiler.source>
+        <maven.compiler.target>${java.version}</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Versiones de dependencias comunes -->
+        <spring-boot.version>3.5.7</spring-boot.version>
+        <org.projectlombok.version>1.18.34</org.projectlombok.version>
+        <org.mapstruct.version>1.6.2</org.mapstruct.version>
+        <app.internal.version>1.0-SNAPSHOT</app.internal.version>
+        <!-- Versiones de Plugins Comunes -->
+        <maven.compiler.plugin.version>3.14.1</maven.compiler.plugin.version>
+    </properties>
+
+    <!-- GESTIÓN DE DEPENDENCIAS (NO LAS INCLUYE, SOLO DEFINE LAS VERSIONES) -->
+    <dependencyManagement>
+        <dependencies>
+            <!-- Dependencia de Commons para que otros microservicios la puedan usar con versión definida -->
+            <dependency>
+                <groupId>org.zgo</groupId>
+                <artifactId>movie-booking-commons</artifactId>
+                <version>${app.internal.version}</version>
+            </dependency>
+
+            <!-- Librerías con versiones explícitas -->
+            <dependency>
+                <groupId>org.projectlombok</groupId>
+                <artifactId>lombok</artifactId>
+                <version>${org.projectlombok.version}</version>
+            </dependency>
+  
+            <!-- MapStruct -->
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct</artifactId>
+                <version>${org.mapstruct.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mapstruct</groupId>
+                <artifactId>mapstruct-processor</artifactId>
+                <version>${org.mapstruct.version}</version>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
+    <!-- GESTIÓN DE PLUGINS (Configuración de plugins comunes) -->
+    <build>
+        <pluginManagement>
+            <plugins>
+                <!-- Plugin de Compilación: Define las configuraciones base -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>${maven.compiler.plugin.version}</version>
+                    <!-- Las configuraciones específicas de Annotation Processor se dejarán en los hijos -->
+                </plugin>
+
+                <!-- Spring Boot Plugin: Esencial para los microservicios -->
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+</project>

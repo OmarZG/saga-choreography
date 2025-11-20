@@ -1,0 +1,251 @@
+{
+  "info": {
+    "name": "Movie Booking Saga - Clean Architecture",
+    "description": "Colección para validar flujo saga choreography en servicios de reserva de cines",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Crear Booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userId\": \"USER_001\",\n  \"showId\": \"SHOW_101\",\n  \"seatIds\": [\"A1\", \"A2\"],\n  \"amount\": 200\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/v1/bookings",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "bookings"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Obtener Detalles de Booking",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/api/v1/bookings/{{booking_code}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "bookings",
+            "{{booking_code}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Cancelar Booking",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8081/api/v1/bookings/{{booking_code}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "v1",
+            "bookings",
+            "{{booking_code}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Reservar Asientos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingCode\": \"{{booking_code}}\",\n  \"showId\": \"SHOW_101\",\n  \"seatIds\": [\"A1\", \"A2\"],\n  \"userId\": \"USER_001\",\n  \"amount\": 200\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8082/api/v1/seats/reserve",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8082",
+          "path": [
+            "api",
+            "v1",
+            "seats",
+            "reserve"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Liberar Asientos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingCode\": \"{{booking_code}}\",\n  \"showId\": \"SHOW_101\",\n  \"seatIds\": [\"A1\", \"A2\"]\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8082/api/v1/seats/release",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8082",
+          "path": [
+            "api",
+            "v1",
+            "seats",
+            "release"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6. Obtener Asientos Disponibles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8082/api/v1/seats/available/SHOW_101",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8082",
+          "path": [
+            "api",
+            "v1",
+            "seats",
+            "available",
+            "SHOW_101"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Procesar Pago",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingCode\": \"{{booking_code}}\",\n  \"userId\": \"USER_001\",\n  \"amount\": 200,\n  \"cardNumber\": \"1234-5678-9012-3456\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8083/api/v1/payments/process",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8083",
+          "path": [
+            "api",
+            "v1",
+            "payments",
+            "process"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. Obtener Estado de Pago",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8083/api/v1/payments/{{booking_code}}/status",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8083",
+          "path": [
+            "api",
+            "v1",
+            "payments",
+            "{{booking_code}}",
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. Reembolsar Pago",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingCode\": \"{{booking_code}}\",\n  \"amount\": 200\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8083/api/v1/payments/refund",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8083",
+          "path": [
+            "api",
+            "v1",
+            "payments",
+            "refund"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "booking_code",
+      "value": "BOOK_20251115_001",
+      "type": "string"
+    }
+  ]
+}

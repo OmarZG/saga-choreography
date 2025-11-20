@@ -1,0 +1,75 @@
+{
+  "info": {
+    "name": "CineReservaSaga (Multi-Service)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "bookingBaseUrl", "value": "http://localhost:9191/api/v1" },
+    { "key": "paymentBaseUrl", "value": "http://localhost:9393/api/v1" },
+    { "key": "seatBaseUrl", "value": "http://localhost:9292/api/v1" },
+    { "key": "bookingCode", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1️⃣ Crear reserva (Booking Service)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\":\"USER-123\",\"showId\":\"SHOW-001\",\"seatIds\":[\"A1\",\"A2\"],\"amount\":150}"
+        },
+        "url": "{{bookingBaseUrl}}/bookings"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var json = pm.response.json();",
+              "pm.collectionVariables.set(\"bookingCode\", json.data.bookingCode);",
+              "console.log(\"★ bookingCode saved:\", json.data.bookingCode);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2️⃣ Procesar Pago (Payment Service)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"bookingCode\":\"{{bookingCode}}\",\"userId\":\"USER-123\",\"amount\":150}"
+        },
+        "url": "{{paymentBaseUrl}}/payments"
+      }
+    },
+    {
+      "name": "3️⃣ Consultar estado del pago (Payment)",
+      "request": {
+        "method": "GET",
+        "url": "{{paymentBaseUrl}}/payments/{{bookingCode}}"
+      }
+    },
+    {
+      "name": "4️⃣ Consultar reserva final (Booking)",
+      "request": {
+        "method": "GET",
+        "url": "{{bookingBaseUrl}}/bookings/{{bookingCode}}"
+      }
+    },
+    {
+      "name": "5️⃣ Consultar inventario seats (SeatInventory)",
+      "request": {
+        "method": "GET",
+        "url": "{{seatBaseUrl}}/seats/show/SHOW-001"
+      }
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+services:
+  # ========================================
+  # BOOKING SERVICE
+  # ========================================
+  booking-service:
+    build:
+      context: ./booking-service
+      dockerfile: Dockerfile
+    container_name: booking-service
+    ports:
+      - "9191:9191" # ← Mismo puerto, no cambia documentación
+    environment:
+      # Spring
+      - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=9191
+
+      # MySQL
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/cine_reservas_saga?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Password
+
+      # Kafka
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka-broker:9092
+      - KAFKA_BOOTSTRAP_SERVERS=kafka-broker:9092
+
+      # Topics
+      - KAFKA_TOPICS_BOOKING_CREATED=booking.created
+      - KAFKA_TOPICS_SEAT_RESERVED=seat.reserved
+      - KAFKA_TOPICS_SEAT_REJECTED=seat.rejected
+      - KAFKA_TOPICS_PAYMENT_APPROVED=payment.approved
+      - KAFKA_TOPICS_PAYMENT_FAILED=payment.failed
+    depends_on:
+      - mysql-db
+      - kafka-broker
+    networks:
+      - saga-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9191/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ========================================
+  # SEAT INVENTORY SERVICE
+  # ========================================
+  seat-inventory-service:
+    build:
+      context: ./seat-inventory-service
+      dockerfile: Dockerfile
+    container_name: seat-inventory-service
+    ports:
+      - "9292:9292" # ← Mismo puerto, no cambia documentación
+    environment:
+      # Spring
+      - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=9292
+
+      # MySQL
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/cine_reservas_saga?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Password
+
+      # Kafka
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka-broker:9092
+      - KAFKA_BOOTSTRAP_SERVERS=kafka-broker:9092
+
+      # Topics
+      - KAFKA_TOPICS_BOOKING_CREATED=booking.created
+      - KAFKA_TOPICS_SEAT_RESERVED=seat.reserved
+      - KAFKA_TOPICS_SEAT_REJECTED=seat.rejected
+      - KAFKA_TOPICS_PAYMENT_FAILED=payment.failed
+    depends_on:
+      - mysql-db
+      - kafka-broker
+    networks:
+      - saga-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9292/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ========================================
+  # PAYMENT SERVICE
+  # ========================================
+  payment-service:
+    build:
+      context: ./payment-service
+      dockerfile: Dockerfile
+    container_name: payment-service
+    ports:
+      - "9393:9393" # ← Mismo puerto, no cambia documentación
+    environment:
+      # Spring
+      - SPRING_PROFILES_ACTIVE=docker
+      - SERVER_PORT=9393
+
+      # MySQL
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-db:3306/cine_reservas_saga?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=Password
+
+      # Kafka
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka-broker:9092
+      - KAFKA_BOOTSTRAP_SERVERS=kafka-broker:9092
+
+      # Topics
+      - KAFKA_TOPICS_SEAT_RESERVED=seat.reserved
+      - KAFKA_TOPICS_PAYMENT_APPROVED=payment.approved
+      - KAFKA_TOPICS_PAYMENT_FAILED=payment.failed
+    depends_on:
+      - mysql-db
+      - kafka-broker
+    networks:
+      - saga-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:9393/actuator/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# ========================================
+# NETWORK
+# ========================================
+networks:
+  saga-network:
+    external: true # Usa la red del docker-compose-infra.yml
+
+# NOTA: Este docker-compose NO incluye MySQL ni Kafka
+# Esos servicios deben estar corriendo desde docker-compose-infra.yml
+# Comando: docker-compose -f docker-compose-infra.yml up -d
