@@ -420,41 +420,23 @@
                         "method": "GET",
                         "header": [],
                         "url": {
-                            "raw": "http://localhost:9393/api/v1/payments/{{booking_code}}/status",
+                            "raw": "http://localhost:9393/api/v1/payments/{{booking_code}}",
                             "protocol": "http",
                             "host": [
-                                "localhost"
-                            ],
-                            "port": "9393",
-                            "path": [
-                                "api",
-                                "v1",
-                                "payments",
-                                "{{booking_code}}",
-                                "status"
+                                "localhost"{
+                                    "key": "booking_code",
+                                    "value": "",
+                                    "type": "string"
+                                },
+                                {
+                                    "key": "failed_booking_code",
+                                    "value": "",
+                                    "type": "string"
+                                },
+                                {
+                                    "key": "rejected_booking_code",
+                                    "value": "",
+                                    "type": "string"
+                                }
                             ]
                         }
-                    }
-                }
-            ]
-        }
-    ],
-    "event": [],
-    "variable": [
-        {
-            "key": "booking_code",
-            "value": "",
-            "type": "string"
-        },
-        {
-            "key": "failed_booking_code",
-            "value": "",
-            "type": "string"
-        },
-        {
-            "key": "rejected_booking_code",
-            "value": "",
-            "type": "string"
-        }
-    ]
-}

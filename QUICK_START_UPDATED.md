@@ -1,6 +1,6 @@
 # 🚀 QUICK START - Movie Booking Saga
 
-**Última Actualización:** 19 de Noviembre de 2024  
+**Última Actualización:** 20 de Noviembre de 2024  
 **Versión:** 2.0 - Saga Choreography con Enums y Compensación
 
 ---
@@ -266,8 +266,8 @@ public interface SeatInventoryMapper {
 
 **MapStruct:**
 - [x] Seat Inventory Service
-- [ ] Payment Service (mapper creado, pendiente build)
-- [ ] Booking Service (pendiente)
+- [x] Payment Service
+- [x] Booking Service
 
 ---
 
@@ -297,15 +297,15 @@ mvn -f seat-inventory-service/pom.xml clean install -DskipTests
 
 ## 💡 Próximos Pasos
 
-1. ✅ Resolve payment-service compilation issue
-2. ⏳ Complete booking-service MapStruct migration
-3. ⏳ Add integration tests
-4. ⏳ Add distributed tracing (Zipkin/Jaeger)
-5. ⏳ Implement transactional outbox pattern
+1. ⏳ Add integration tests
+2. ⏳ Add distributed tracing (Zipkin/Jaeger)
+3. ⏳ Implement transactional outbox pattern
+4. ⏳ Add API Gateway (Spring Cloud Gateway)
+5. ⏳ Implement circuit breakers (Resilience4j)
 
 ---
 
-**Estado:** ✅ Seat Inventory WORKING | 🔄 Payment/Booking in progress  
+**Estado:** ✅ Todos los servicios WORKING con MapStruct y Kafka configurado  
 **Última prueba exitosa:** 19-Nov-2024
 
 ¡El sistema está listo para testing de saga choreography! 🎉

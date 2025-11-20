@@ -116,7 +116,9 @@ Password
 
 ### Booking Service (Swagger UI)
 
-👉 [http://localhost:9191/swagger-ui/index.html#/booking-controller/bookSeat](http://localhost:9191/swagger-ui/index.html#/booking-controller/bookSeat)
+👉 [http://localhost:9191/api/v1/swagger-ui/index.html](http://localhost:9191/api/v1/swagger-ui/index.html)
+
+**Endpoint**: `POST /api/v1/bookings`
 
 Ejemplo de request:
 
@@ -124,8 +126,8 @@ Ejemplo de request:
 {
   "showId": "SHOW_101",
   "seatIds": ["A1","A2"],
-  "userId": "Basant",
-  "amount": 1000
+  "userId": "USER_001",
+  "amount": 200
 }
 ```
 
