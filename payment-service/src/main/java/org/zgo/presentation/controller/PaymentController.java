@@ -6,8 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.zgo.application.port.PaymentUseCase;
-import org.zgo.common.response.ApiResponse;
 import org.zgo.common.dto.PaymentRequestDTO;
+import org.zgo.common.response.ApiResponse;
 
 /**
  * Controlador para operaciones de Payment
@@ -18,70 +18,73 @@ import org.zgo.common.dto.PaymentRequestDTO;
 @Slf4j
 public class PaymentController {
 
-    private final PaymentUseCase paymentUseCase;
+  private final PaymentUseCase paymentUseCase;
 
-    public PaymentController(PaymentUseCase paymentUseCase) {
-        this.paymentUseCase = paymentUseCase;
+  public PaymentController(PaymentUseCase paymentUseCase) {
+    this.paymentUseCase = paymentUseCase;
+  }
+
+  /**
+   * Procesa un pago
+   *
+   * @param requestDTO Datos de la solicitud validados
+   * @return Respuesta con resultado del pago
+   */
+  @PostMapping
+  public ResponseEntity<ApiResponse<Boolean>> processPaymentRequest(
+      @Valid @RequestBody PaymentRequestDTO requestDTO) {
+    log.info("POST /api/v1/payments - Processing payment for booking: {}",
+        requestDTO.getBookingCode());
+
+    boolean success = paymentUseCase.processPayment(requestDTO);
+
+    if (success) {
+      return ResponseEntity
+          .status(HttpStatus.OK)
+          .body(ApiResponse.success(true, "Payment processed successfully"));
+    } else {
+      return ResponseEntity
+          .status(HttpStatus.PAYMENT_REQUIRED)
+          .body(ApiResponse.error("PAYMENT_FAILED", "Payment processing failed"));
     }
+  }
 
-    /**
-     * Procesa un pago
-     * @param requestDTO Datos de la solicitud validados
-     * @return Respuesta con resultado del pago
-     */
-    @PostMapping
-    public ResponseEntity<ApiResponse<Boolean>> processPaymentRequest(
-            @Valid @RequestBody PaymentRequestDTO requestDTO) {
-        log.info("POST /api/v1/payments - Processing payment for booking: {}", 
-                requestDTO.getBookingCode());
+  /**
+   * Reembolsa un pago
+   *
+   * @param requestDTO Datos con bookingCode y amount del reembolso
+   * @return Respuesta de confirmación
+   */
+  @PostMapping("/refund")
+  public ResponseEntity<ApiResponse<Boolean>> refundPayment(
+      @Valid @RequestBody PaymentRequestDTO requestDTO) {
+    log.info("POST /api/v1/payments/refund - Refunding payment for booking: {}",
+        requestDTO.getBookingCode());
 
-        boolean success = paymentUseCase.processPayment(requestDTO);
+    boolean success = paymentUseCase.refundPayment(requestDTO.getBookingCode());
 
-        if (success) {
-            return ResponseEntity
-                    .status(HttpStatus.OK)
-                    .body(ApiResponse.success(true, "Payment processed successfully"));
-        } else {
-            return ResponseEntity
-                    .status(HttpStatus.PAYMENT_REQUIRED)
-                    .body(ApiResponse.error("PAYMENT_FAILED", "Payment processing failed"));
-        }
+    if (success) {
+      return ResponseEntity.ok(ApiResponse.success(true, "Payment refunded successfully"));
+    } else {
+      return ResponseEntity
+          .status(HttpStatus.CONFLICT)
+          .body(ApiResponse.error("REFUND_FAILED", "Payment refund failed"));
     }
+  }
 
-    /**
-     * Reembolsa un pago
-     * @param requestDTO Datos con bookingCode y amount del reembolso
-     * @return Respuesta de confirmación
-     */
-    @PostMapping("/refund")
-    public ResponseEntity<ApiResponse<Boolean>> refundPayment(
-            @Valid @RequestBody PaymentRequestDTO requestDTO) {
-        log.info("POST /api/v1/payments/refund - Refunding payment for booking: {}", 
-                requestDTO.getBookingCode());
+  /**
+   * Obtiene el estado de un pago
+   *
+   * @param bookingCode Código de la reserva
+   * @return Respuesta con el estado del pago
+   */
+  @GetMapping("/{bookingCode}")
+  public ResponseEntity<ApiResponse<String>> getPaymentStatus(
+      @PathVariable String bookingCode) {
+    log.info("GET /api/v1/payments/{} - Getting payment status", bookingCode);
 
-        boolean success = paymentUseCase.refundPayment(requestDTO.getBookingCode());
+    String status = paymentUseCase.getPaymentStatus(bookingCode);
 
-        if (success) {
-            return ResponseEntity.ok(ApiResponse.success(true, "Payment refunded successfully"));
-        } else {
-            return ResponseEntity
-                    .status(HttpStatus.CONFLICT)
-                    .body(ApiResponse.error("REFUND_FAILED", "Payment refund failed"));
-        }
-    }
-
-    /**
-     * Obtiene el estado de un pago
-     * @param bookingCode Código de la reserva
-     * @return Respuesta con el estado del pago
-     */
-    @GetMapping("/{bookingCode}")
-    public ResponseEntity<ApiResponse<String>> getPaymentStatus(
-            @PathVariable String bookingCode) {
-        log.info("GET /api/v1/payments/{} - Getting payment status", bookingCode);
-
-        String status = paymentUseCase.getPaymentStatus(bookingCode);
-
-        return ResponseEntity.ok(ApiResponse.success(status, "Payment status retrieved successfully"));
-    }
+    return ResponseEntity.ok(ApiResponse.success(status, "Payment status retrieved successfully"));
+  }
 }

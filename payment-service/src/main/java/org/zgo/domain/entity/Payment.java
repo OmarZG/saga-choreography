@@ -12,135 +12,135 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "payment", indexes = {
-        @Index(name = "idx_booking_code", columnList = "booking_code"),
-        @Index(name = "idx_status", columnList = "status")
+    @Index(name = "idx_booking_code", columnList = "booking_code"),
+    @Index(name = "idx_status", columnList = "status")
 })
 @Getter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@NoArgsConstructor
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
-@Builder(access = AccessLevel.PRIVATE)
+@Builder
 public class Payment {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-    @Column(name = "booking_code", nullable = false, unique = true)
-    private String bookingCode;
+  @Column(name = "booking_code", nullable = false, unique = true)
+  private String bookingCode;
 
-    @Column(name = "user_id", nullable = false)
-    private String userId;
+  @Column(name = "user_id", nullable = false)
+  private String userId;
 
-    @Column(name = "amount", nullable = false)
-    private Long amount;
+  @Column(name = "amount", nullable = false)
+  private Long amount;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
-    private PaymentStatus status;
+  @Enumerated(EnumType.STRING)
+  @Column(name = "status", nullable = false)
+  private PaymentStatus status;
 
-    @Column(name = "transaction_id")
-    private String transactionId;
+  @Column(name = "transaction_id")
+  private String transactionId;
 
-    @Column(name = "failure_reason")
-    private String failureReason;
+  @Column(name = "failure_reason")
+  private String failureReason;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private Instant createdAt;
+  @Column(name = "created_at", nullable = false, updatable = false)
+  private Instant createdAt;
 
-    @Column(name = "updated_at")
-    private Instant updatedAt;
+  @Column(name = "updated_at")
+  private Instant updatedAt;
 
-    /**
-     * Factory method: Creates a pending payment
-     */
-    public static Payment createPending(String bookingCode, String userId, long amount) {
-        return Payment.builder()
-                .bookingCode(bookingCode)
-                .userId(userId)
-                .amount(amount)
-                .status(PaymentStatus.PENDING)
-                .createdAt(Instant.now())
-                .updatedAt(Instant.now())
-                .build();
+  /**
+   * Factory method: Creates a pending payment
+   */
+  public static Payment createPending(String bookingCode, String userId, long amount) {
+    return Payment.builder()
+        .bookingCode(bookingCode)
+        .userId(userId)
+        .amount(amount)
+        .status(PaymentStatus.PENDING)
+        .createdAt(Instant.now())
+        .updatedAt(Instant.now())
+        .build();
+  }
+
+  /**
+   * Domain method: Approve this payment
+   */
+  public void approve(String transactionId) {
+    ensurePending();
+    this.status = PaymentStatus.APPROVED;
+    this.transactionId = transactionId;
+    this.failureReason = null;
+    touch();
+  }
+
+  /**
+   * Domain method: Fail this payment
+   */
+  public void fail(String reason) {
+    ensurePending();
+    this.status = PaymentStatus.FAILED;
+    this.failureReason = reason;
+    touch();
+  }
+
+  /**
+   * Domain method: Refund this payment
+   */
+  public void refund() {
+    if (!isApproved()) {
+      throw new IllegalStateException("Cannot refund payment that is not approved");
     }
+    this.status = PaymentStatus.REFUNDED;
+    touch();
+  }
 
-    /**
-     * Domain method: Approve this payment
-     */
-    public void approve(String transactionId) {
-        ensurePending();
-        this.status = PaymentStatus.APPROVED;
-        this.transactionId = transactionId;
-        this.failureReason = null;
-        touch();
-    }
+  /**
+   * Check if payment is pending
+   */
+  public boolean isPending() {
+    return status == PaymentStatus.PENDING;
+  }
 
-    /**
-     * Domain method: Fail this payment
-     */
-    public void fail(String reason) {
-        ensurePending();
-        this.status = PaymentStatus.FAILED;
-        this.failureReason = reason;
-        touch();
-    }
+  /**
+   * Check if payment is approved
+   */
+  public boolean isApproved() {
+    return status == PaymentStatus.APPROVED;
+  }
 
-    /**
-     * Domain method: Refund this payment
-     */
-    public void refund() {
-        if (!isApproved()) {
-            throw new IllegalStateException("Cannot refund payment that is not approved");
-        }
-        this.status = PaymentStatus.REFUNDED;
-        touch();
-    }
+  /**
+   * Check if payment failed
+   */
+  public boolean isFailed() {
+    return status == PaymentStatus.FAILED;
+  }
 
-    /**
-     * Check if payment is pending
-     */
-    public boolean isPending() {
-        return status == PaymentStatus.PENDING;
+  private void ensurePending() {
+    if (!isPending()) {
+      throw new IllegalStateException(
+          String.format("Invalid operation: payment is not pending (current status: %s)", status)
+      );
     }
+  }
 
-    /**
-     * Check if payment is approved
-     */
-    public boolean isApproved() {
-        return status == PaymentStatus.APPROVED;
-    }
+  private void touch() {
+    this.updatedAt = Instant.now();
+  }
 
-    /**
-     * Check if payment failed
-     */
-    public boolean isFailed() {
-        return status == PaymentStatus.FAILED;
+  @PrePersist
+  protected void onCreate() {
+    if (createdAt == null) {
+      createdAt = Instant.now();
     }
+    if (updatedAt == null) {
+      updatedAt = Instant.now();
+    }
+  }
 
-    private void ensurePending() {
-        if (!isPending()) {
-            throw new IllegalStateException(
-                    String.format("Invalid operation: payment is not pending (current status: %s)", status)
-            );
-        }
-    }
-
-    private void touch() {
-        this.updatedAt = Instant.now();
-    }
-
-    @PrePersist
-    protected void onCreate() {
-        if (createdAt == null) {
-            createdAt = Instant.now();
-        }
-        if (updatedAt == null) {
-            updatedAt = Instant.now();
-        }
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        updatedAt = Instant.now();
-    }
+  @PreUpdate
+  protected void onUpdate() {
+    updatedAt = Instant.now();
+  }
 }
